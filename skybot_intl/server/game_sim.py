@@ -1,4 +1,4 @@
-"""本地游戏服：SKY1 帧 + 全量业务接口（38 个请求 / 38 个响应）。
+"""本地游戏服：SKY1 帧 + 全量业务接口（44 个请求 / 41 个响应）。
 
 为什么要有这一层：真机客户端和真账号不在这边，没它就只能交付一堆空壳。
 有了它，45 条指令可以端到端真跑——发指令 → 客户端编码 → TCP → 服务器改数据
@@ -277,10 +277,25 @@ class GameSimServer:
             if add:
                 p["wing_maps"][m.id] = got + add
                 gained += add
-        p["winged_light"] = min(self.store.total_wings(), before + gained)
+        # 上限 = 地图光翼 + 已领永久翼，免得收地图翼时把永久翼顶掉
+        cap = self.store.total_wings() + len(p.get("wing_buffs") or [])
+        p["winged_light"] = min(cap, before + gained)
         if gained:
             p["level"] = max(int(p["level"]), 1 + p["winged_light"] // 8)
         return {"code": 0, "total": p["winged_light"], "gained": gained}
+
+    async def h_wing_buff_collect(self, p, q) -> dict:
+        """对应 /account/wing_buffs/collect：兑换过先祖树即解锁永久翼，
+        未领取的一次收齐并计入光翼总数；重复调用不重复发。"""
+        collected = p.setdefault("wing_buffs", [])
+        pending = [a.id for a in catalog.ANCESTORS
+                   if a.id in (p.get("ancestors") or {}) and a.id not in collected]
+        if pending:
+            collected.extend(pending)
+            p["winged_light"] = int(p["winged_light"]) + len(pending)
+            p["level"] = max(int(p["level"]), 1 + p["winged_light"] // 8)
+        return {"code": 0, "gained": len(pending), "total": p["winged_light"],
+                "buffs": len(collected), "pending": 0, "buff_ids": pending}
 
     async def h_wing_burst(self, p, q) -> dict:
         keep = max(0, int(q.get("keep") or 0))
@@ -566,6 +581,7 @@ _MAP = {
     "dye.candle": "h_dye_candle", "item.dye": "h_item_dye",
     "map.unlock": "h_map_unlock", "emote.unlock": "h_emote_unlock",
     "wing.collect": "h_wing_collect", "wing.burst": "h_wing_burst",
+    "wing_buff.collect": "h_wing_buff_collect",
     "eden.sacrifice": "h_sacrifice", "teleport": "h_teleport",
     "ancestor.list": "h_ancestor_list", "ancestor.exchange": "h_exchange",
     "hair.graduate": "h_graduate", "season.info": "h_season_info",

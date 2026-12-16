@@ -139,6 +139,12 @@ def _build() -> MessageTable:
         3, "x", "fixed32").f(4, "y", "fixed32")
     t.def_("teleport.resp", 0x5B).f(1, "code", "int32").f(2, "map_id", "string")
 
+    # 先祖永久翼（对应官方 /account/wing_buffs/collect）：领已解锁未领取的 wing buff
+    t.def_("wing_buff.collect", 0x5C).f(1, "player_id", "string")
+    t.def_("wing_buff.collect.resp", 0x5D).f(1, "code", "int32").f(2, "gained", "int32").f(
+        3, "total", "int32").f(4, "buffs", "int32").f(5, "pending", "int32").f(
+        6, "buff_ids", "string", True)
+
     # ── 先祖 / 毕业 / 季节 ──────────────────────────────────────
     t.def_("ancestor.list", 0x60).f(1, "player_id", "string").f(2, "season_only", "bool")
     t.def_("ancestor.list.resp", 0x61).f(1, "code", "int32").f(2, "ids", "string", True).f(

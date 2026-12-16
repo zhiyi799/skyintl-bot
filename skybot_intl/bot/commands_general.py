@@ -245,6 +245,24 @@ async def cmd_wings(ctx: Ctx) -> str:
             f"{kv('当前光翼', r.get('total', 0))} / {sum(x.wings for x in catalog.MAPS)}")
 
 
+@command("收永久翼", tier=1, category="通用功能", help="领先祖永久翼（wing_buffs）：收永久翼",
+         aliases=("永久翼", "光翼加成", "领永久翼", "wing_buffs"))
+async def cmd_wing_buffs(ctx: Ctx) -> str:
+    r = await ctx.client.collect_wing_buffs()
+    gained = int(r.get("gained", 0) or 0)
+    names = [catalog.ANCESTOR_BY_ID[i].cn for i in (r.get("buff_ids") or [])
+             if i in catalog.ANCESTOR_BY_ID]
+    head = "🪽 永久翼已收" if gained else "🪽 没有待领的永久翼"
+    lines = [head,
+             f"{kv('本次领取', gained)}",
+             f"{kv('永久翼总数', r.get('buffs', 0))}  {kv('当前光翼', r.get('total', 0))}"]
+    if names:
+        lines.append("  ".join(names[:12]) + (" …" if len(names) > 12 else ""))
+    elif not gained:
+        lines.append("先去「先祖兑换」解锁先祖树，永久翼才会解锁")
+    return "\n".join(lines)
+
+
 @command("魔法商店", tier=1, category="通用功能", help="买魔法：魔法商店 [卷轴名|全部]",
          aliases=("魔法", "买魔法", "卷轴"))
 async def cmd_magic(ctx: Ctx) -> str:

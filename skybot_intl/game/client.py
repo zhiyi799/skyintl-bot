@@ -162,6 +162,10 @@ class SkyClient:
     async def collect_wings(self, map_id: str = "", all_maps: bool = False) -> dict:
         return await self.call("wing.collect", {"map_id": map_id, "all": all_maps}, timeout=40)
 
+    async def collect_wing_buffs(self) -> dict:
+        """领先祖永久翼（/account/wing_buffs/collect）：已解锁未领取的 wing buff 一次收齐。"""
+        return await self.call("wing_buff.collect", timeout=40)
+
     async def burst_wings(self, keep: int = 0) -> dict:
         return await self.call("wing.burst", {"keep": keep}, timeout=30)
 

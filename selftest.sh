@@ -3,4 +3,5 @@
 set -e
 cd "$(dirname "$0")"
 python3 tests/test_proto.py
+python3 tests/test_wing_buffs.py
 python3 tests/test_qq_e2e.py

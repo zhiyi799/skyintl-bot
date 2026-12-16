@@ -47,6 +47,7 @@ def new_player(player_id: str, nickname: str = "", source: str = "guest") -> dic
         "hairs": ["hair_default"],
         "ancestors": {},
         "wing_maps": {},
+        "wing_buffs": [],   # 已领取的先祖永久翼（ancestor id 列表）
         "daily_day": "",
         "season_tasks": [],
         "activity_claimed": [],
