@@ -1,0 +1,33 @@
+{
+  "onebot": {
+    "host": "0.0.0.0",
+    "port": 6700,
+    "path": "/onebot/v11/ws",
+    "token": "",
+    "self_id": ""
+  },
+  "game": {
+    "host": "127.0.0.1",
+    "port": 44301,
+    "app_version": "0.27.6",
+    "region": "intl",
+    "timeout": 15
+  },
+  "auth": {
+    "base": "http://127.0.0.1:8443",
+    "endpoints": "local",
+    "device_model": "iPhone14,3",
+    "os": "iOS 16.6"
+  },
+  "storage": {
+    "db": "sky.db"
+  },
+  "permissions": {
+    "admins": [],
+    "tier_default": 1
+  },
+  "limits": {
+    "create_concurrency": 3,
+    "max_accounts_per_user": 20
+  }
+}
